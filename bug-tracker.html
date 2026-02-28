@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bug Tracker - Internal Tools</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --sidebar-bg: #212529;
+            --header-height: 60px;
+        }
+
+        body {
+            background-color: #f5f6fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            border-bottom: 1px solid #e0e0e0;
+            height: var(--header-height);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+        }
+
+        .company-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        /* Stats Cards */
+        .stat-card {
+            border: none;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        /* Form Card */
+        .form-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control, .form-select {
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            padding: 0.625rem 0.875rem;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+        }
+
+        /* Bug Cards */
+        .bug-card {
+            border: none;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+            border-left: 4px solid #dee2e6;
+            background: white;
+        }
+
+        .bug-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .bug-card.priority-Critical {
+            border-left-color: #dc3545;
+        }
+
+        .bug-card.priority-High {
+            border-left-color: #fd7e14;
+        }
+
+        .bug-card.priority-Medium {
+            border-left-color: #ffc107;
+        }
+
+        .bug-card.priority-Low {
+            border-left-color: #198754;
+        }
+
+        .badge {
+            padding: 0.5rem 0.875rem;
+            font-weight: 500;
+            border-radius: 6px;
+        }
+
+        .btn {
+            border-radius: 8px;
+            padding: 0.625rem 1.25rem;
+            font-weight: 500;
+        }
+
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #6c757d;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            opacity: 0.3;
+            margin-bottom: 1rem;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #212529;
+            margin-bottom: 1.5rem;
+        }
+
+        .bug-meta {
+            font-size: 0.875rem;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header sticky-top">
+        <div class="container-fluid px-4">
+            <div class="d-flex align-items-center justify-content-between" style="height: 60px;">
+                <div class="d-flex align-items-center gap-3">
+                    <i class="bi bi-bug-fill company-logo"></i>
+                    <div>
+                        <h1 class="mb-0 h5 fw-bold">Bug Tracker</h1>
+                        <small class="text-muted">Internal Tools</small>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="badge bg-light text-dark"><i class="bi bi-clock me-1"></i><span id="currentTime"></span></span>
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="bg-primary rounded-circle" style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;">
+                            <i class="bi bi-person-fill text-white"></i>
+                        </div>
+                        <span class="text-muted small">Admin</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container-fluid px-4 py-4">
+        <!-- Stats Row -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="card stat-card bg-primary text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1 opacity-75">Total Bugs</h6>
+                                <h2 class="mb-0 fw-bold" id="totalBugs">0</h2>
+                            </div>
+                            <div class="stat-icon bg-white bg-opacity-25">
+                                <i class="bi bi-bug"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card bg-danger text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1 opacity-75">Critical</h6>
+                                <h2 class="mb-0 fw-bold" id="criticalBugs">0</h2>
+                            </div>
+                            <div class="stat-icon bg-white bg-opacity-25">
+                                <i class="bi bi-exclamation-triangle-fill"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card bg-warning text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1 opacity-75">High Priority</h6>
+                                <h2 class="mb-0 fw-bold" id="highBugs">0</h2>
+                            </div>
+                            <div class="stat-icon bg-white bg-opacity-25">
+                                <i class="bi bi-arrow-up-circle-fill"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card bg-success text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1 opacity-75">Open Status</h6>
+                                <h2 class="mb-0 fw-bold" id="openBugs">0</h2>
+                            </div>
+                            <div class="stat-icon bg-white bg-opacity-25">
+                                <i class="bi bi-folder2-open"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Form Section -->
+            <div class="col-lg-4">
+                <h2 class="section-title"><i class="bi bi-plus-circle me-2"></i>Report New Bug</h2>
+                <div class="card form-card">
+                    <div class="card-body p-4">
+                        <form id="bugForm">
+                            <!-- Bug Title -->
+                            <div class="mb-3">
+                                <label for="bugTitle" class="form-label">
+                                    <i class="bi bi-card-heading me-1"></i>Bug Title
+                                </label>
+                                <input 
+                                    type="text" 
+                                    class="form-control" 
+                                    id="bugTitle" 
+                                    placeholder="e.g., Login button not working"
+                                    required>
+                            </div>
+
+                            <!-- Bug Description -->
+                            <div class="mb-3">
+                                <label for="bugDescription" class="form-label">
+                                    <i class="bi bi-file-text me-1"></i>Description
+                                </label>
+                                <textarea 
+                                    class="form-control" 
+                                    id="bugDescription" 
+                                    rows="4"
+                                    placeholder="Provide detailed description of the issue..."
+                                    required></textarea>
+                            </div>
+
+                            <!-- Priority -->
+                            <div class="mb-4">
+                                <label for="bugPriority" class="form-label">
+                                    <i class="bi bi-flag me-1"></i>Priority Level
+                                </label>
+                                <select class="form-select" id="bugPriority">
+                                    <option value="Low">🟢 Low - Minor issue</option>
+                                    <option value="Medium" selected>🟡 Medium - Moderate impact</option>
+                                    <option value="High">🟠 High - Major issue</option>
+                                    <option value="Critical">🔴 Critical - Urgent fix needed</option>
+                                </select>
+                            </div>
+
+                            <!-- Status (Hidden - always Open) -->
+                            <input type="hidden" id="bugStatus" value="Open">
+
+                            <!-- Submit Button -->
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-send me-2"></i>Submit Bug Report
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bug List Section -->
+            <div class="col-lg-8">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="section-title mb-0"><i class="bi bi-list-ul me-2"></i>Bug Reports</h2>
+                    <span class="badge bg-light text-dark"><span id="bugCount">0</span> issues</span>
+                </div>
+                <div id="bugList">
+                    <!-- Bugs will be displayed here -->
+                    <div class="empty-state">
+                        <i class="bi bi-inbox"></i>
+                        <h5>No bugs reported yet</h5>
+                        <p class="text-muted">Start by reporting your first bug using the form</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom JavaScript -->
+    <script>
+        // Array to store bugs
+        let bugs = [];
+
+        // Get form element
+        const form = document.getElementById('bugForm');
+        const bugList = document.getElementById('bugList');
+
+        // Update current time
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('currentTime').textContent = timeString;
+        }
+        updateTime();
+        setInterval(updateTime, 60000);
+
+        // Update statistics
+        function updateStats() {
+            document.getElementById('totalBugs').textContent = bugs.length;
+            document.getElementById('criticalBugs').textContent = bugs.filter(b => b.priority === 'Critical').length;
+            document.getElementById('highBugs').textContent = bugs.filter(b => b.priority === 'High').length;
+            document.getElementById('openBugs').textContent = bugs.filter(b => b.status === 'Open').length;
+            document.getElementById('bugCount').textContent = bugs.length;
+        }
+
+        // Handle form submission
+        form.addEventListener('submit', function(e) {
+            e.preventDefault(); // Prevent page reload
+
+            // Get form values
+            const title = document.getElementById('bugTitle').value;
+            const description = document.getElementById('bugDescription').value;
+            const priority = document.getElementById('bugPriority').value;
+            const status = document.getElementById('bugStatus').value;
+
+            // Create bug object
+            const bug = {
+                id: Date.now(), // Simple unique ID
+                title: title,
+                description: description,
+                priority: priority,
+                status: status,
+                date: new Date().toLocaleDateString(),
+                time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+            };
+
+            // Add bug to array (newest first)
+            bugs.unshift(bug);
+
+            // Clear form
+            form.reset();
+
+            // Display bugs
+            displayBugs();
+            updateStats();
+
+            // Show success message
+            showNotification('Bug reported successfully!');
+        });
+
+        // Show notification
+        function showNotification(message) {
+            const toast = document.createElement('div');
+            toast.className = 'position-fixed top-0 end-0 p-3';
+            toast.style.zIndex = '9999';
+            toast.innerHTML = `
+                <div class="toast show" role="alert">
+                    <div class="toast-header bg-success text-white">
+                        <i class="bi bi-check-circle-fill me-2"></i>
+                        <strong class="me-auto">Success</strong>
+                        <button type="button" class="btn-close btn-close-white" onclick="this.parentElement.parentElement.parentElement.remove()"></button>
+                    </div>
+                    <div class="toast-body">${message}</div>
+                </div>
+            `;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // Function to display bugs
+        function displayBugs() {
+            if (bugs.length === 0) {
+                bugList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="bi bi-inbox"></i>
+                        <h5>No bugs reported yet</h5>
+                        <p class="text-muted">Start by reporting your first bug using the form</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+
+            bugs.forEach(bug => {
+                // Set priority badge color and icon
+                let priorityColor = '';
+                let priorityIcon = '';
+                switch(bug.priority) {
+                    case 'Low':
+                        priorityColor = 'success';
+                        priorityIcon = 'arrow-down-circle';
+                        break;
+                    case 'Medium':
+                        priorityColor = 'warning';
+                        priorityIcon = 'dash-circle';
+                        break;
+                    case 'High':
+                        priorityColor = 'orange';
+                        priorityIcon = 'arrow-up-circle';
+                        break;
+                    case 'Critical':
+                        priorityColor = 'danger';
+                        priorityIcon = 'exclamation-triangle-fill';
+                        break;
+                }
+
+                html += `
+                    <div class="card bug-card priority-${bug.priority}">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div class="flex-grow-1">
+                                    <h5 class="card-title mb-1">
+                                        <i class="bi bi-bug-fill text-primary me-2"></i>${bug.title}
+                                    </h5>
+                                    <div class="bug-meta">
+                                        <i class="bi bi-calendar3 me-1"></i>${bug.date}
+                                        <span class="mx-2">•</span>
+                                        <i class="bi bi-clock me-1"></i>${bug.time}
+                                    </div>
+                                </div>
+                                <button class="btn btn-outline-danger btn-icon" onclick="deleteBug(${bug.id})" title="Delete bug">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                            <p class="card-text mb-3">${bug.description}</p>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <span class="badge bg-${priorityColor}">
+                                    <i class="bi bi-${priorityIcon} me-1"></i>${bug.priority} Priority
+                                </span>
+                                <span class="badge bg-info">
+                                    <i class="bi bi-folder2-open me-1"></i>${bug.status}
+                                </span>
+                                <span class="badge bg-secondary">
+                                    <i class="bi bi-hash"></i>${bug.id.toString().slice(-6)}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            bugList.innerHTML = html;
+        }
+
+        // Function to delete a bug
+        function deleteBug(id) {
+            if (confirm('Are you sure you want to delete this bug?')) {
+                bugs = bugs.filter(bug => bug.id !== id);
+                displayBugs();
+                updateStats();
+                showNotification('Bug deleted successfully!');
+            }
+        }
+
+        // Initialize stats on load
+        updateStats();
+    </script>
+</body>
+</html>
